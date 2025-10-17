@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .form-container {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white overflow-x-hidden">
+    
+    <!-- Background Gradient Shapes -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+        <div class="absolute top-[-50px] left-[-50px] w-72 h-72 bg-purple-600 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-blob"></div>
+        <div class="absolute top-0 right-0 w-72 h-72 bg-blue-600 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-10 left-20 w-72 h-72 bg-pink-600 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container mx-auto p-4 min-h-screen flex flex-col items-center justify-center">
+
+        <!-- Notification Area -->
+        <div id="notification" class="fixed top-5 right-5 p-4 rounded-lg text-white max-w-sm shadow-2xl z-50 hidden">
+            <p id="notification-message"></p>
+        </div>
+
+        <!-- AUTHENTICATION PAGE -->
+        <section id="auth-page" class="w-full max-w-md fade-in">
+            <div class="form-container bg-slate-800/50 border border-slate-700 rounded-2xl p-8 shadow-2xl">
+                <div class="text-center mb-8">
+                    <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">EduPortal</h1>
+                    <p class="text-slate-400 mt-2">Your gateway to knowledge.</p>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="space-y-6">
+                    <div>
+                        <label for="login-username" class="text-sm font-medium text-slate-300">Username</label>
+                        <input type="text" id="login-username" required class="mt-1 w-full p-3 bg-slate-700 border border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label for="login-password" class="text-sm font-medium text-slate-300">Password</label>
+                        <input type="password" id="login-password" required class="mt-1 w-full p-3 bg-slate-700 border border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition shadow-lg shadow-blue-600/30">Login</button>
+                    <p class="text-center text-sm text-slate-400">
+                        Don't have an account? <a href="#" id="show-register" class="font-medium text-blue-400 hover:underline">Register</a>
+                    </p>
+                </form>
+
+                <!-- Register Form (Initially Hidden) -->
+                <form id="register-form" class="space-y-6 hidden">
+                    <div>
+                        <label for="register-username" class="text-sm font-medium text-slate-300">Username</label>
+                        <input type="text" id="register-username" required class="mt-1 w-full p-3 bg-slate-700 border border-slate-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label for="register-password" class="text-sm font-medium text-slate-300">Password</label>
+                        <input type="password" id="register-password" required class="mt-1 w-full p-3 bg-slate-700 border border-slate-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold transition shadow-lg shadow-purple-600/30">Create Account</button>
+                    <p class="text-center text-sm text-slate-400">
+                        Already have an account? <a href="#" id="show-login" class="font-medium text-purple-400 hover:underline">Login</a>
+                    </p>
+                </form>
+            </div>
+        </section>
+
+        <!-- DASHBOARD PAGE (Initially Hidden) -->
+        <section id="dashboard-page" class="w-full max-w-5xl fade-in hidden">
+            <header class="flex justify-between items-center mb-10">
+                <div>
+                    <h1 class="text-3xl font-bold">Welcome, <span id="username-display"></span>!</h1>
+                    <p class="text-slate-400">Explore and register for courses.</p>
+                </div>
+                <button id="logout-btn" class="py-2 px-4 bg-slate-700 hover:bg-red-600 rounded-lg font-semibold transition">Logout</button>
+            </header>
+
+            <main>
+                <h2 class="text-2xl font-semibold mb-6 border-b-2 border-slate-700 pb-2">Available Courses</h2>
+                <div id="course-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Course cards will be injected here by JavaScript -->
+                </div>
+            </main>
+        </section>
+
+    </div>
+
+    <script>
+        // API Base URL
+        const API_URL = 'http://localhost:3000/api';
+
+        // UI Elements
+        const authPage = document.getElementById('auth-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const showRegisterLink = document.getElementById('show-register');
+        const showLoginLink = document.getElementById('show-login');
+        const usernameDisplay = document.getElementById('username-display');
+        const courseListContainer = document.getElementById('course-list');
+        const logoutBtn = document.getElementById('logout-btn');
+        const notification = document.getElementById('notification');
+        const notificationMessage = document.getElementById('notification-message');
+
+        // State
+        let currentUser = null;
+
+        // --- UTILITY FUNCTIONS ---
+        function showNotification(message, isError = false) {
+            notificationMessage.textContent = message;
+            notification.classList.remove('hidden', 'bg-green-500', 'bg-red-500');
+            notification.classList.add(isError ? 'bg-red-500' : 'bg-green-500');
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 3000);
+        }
+
+        // --- VIEW TOGGLING ---
+        showRegisterLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+        });
+
+        showLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+        });
+
+        function showDashboard() {
+            authPage.classList.add('hidden');
+            dashboardPage.classList.remove('hidden');
+            usernameDisplay.textContent = currentUser.username;
+            fetchAndDisplayCourses();
+        }
+
+        function showAuthPage() {
+            dashboardPage.classList.add('hidden');
+            authPage.classList.remove('hidden');
+            currentUser = null;
+            localStorage.removeItem('studentPortalUser');
+            loginForm.reset();
+            registerForm.reset();
+        }
+
+        // --- API CALLS & EVENT HANDLERS ---
+
+        // Handle Registration
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message);
+                
+                showNotification(data.message);
+                showLoginLink.click(); // Switch to login form
+                registerForm.reset();
+            } catch (error) {
+                showNotification(error.message, true);
+            }
+        });
+
+        // Handle Login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message);
+
+                currentUser = {
+                    id: data.userId,
+                    username: data.username,
+                    registeredCourses: data.registeredCourses
+                };
+                localStorage.setItem('studentPortalUser', JSON.stringify(currentUser));
+                showDashboard();
+            } catch (error) {
+                showNotification(error.message, true);
+            }
+        });
+        
+        // Handle Logout
+        logoutBtn.addEventListener('click', showAuthPage);
+
+        // Fetch and display all courses
+        async function fetchAndDisplayCourses() {
+            try {
+                const response = await fetch(`${API_URL}/courses`);
+                const courses = await response.json();
+                
+                courseListContainer.innerHTML = ''; // Clear existing list
+                courses.forEach(course => {
+                    const isRegistered = currentUser.registeredCourses.includes(course._id);
+
+                    const courseCard = `
+                        <div class="bg-slate-800/70 p-6 rounded-xl border border-slate-700 transition hover:border-blue-500 hover:scale-[1.02]">
+                            <h3 class="text-xl font-bold">${course.title}</h3>
+                            <p class="text-sm text-blue-400 font-medium mb-2">${course.code} - ${course.credits} Credits</p>
+                            <p class="text-slate-400 text-sm mb-4">${course.description}</p>
+                            <button 
+                                onclick="${isRegistered ? '' : `registerForCourse('${course._id}')`}"
+                                class="w-full py-2 rounded-lg font-semibold text-sm transition ${isRegistered ? 'bg-green-600 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}"
+                                ${isRegistered ? 'disabled' : ''}
+                            >
+                                ${isRegistered ? 'Registered' : 'Register Now'}
+                            </button>
+                        </div>
+                    `;
+                    courseListContainer.innerHTML += courseCard;
+                });
+            } catch (error) {
+                showNotification('Could not fetch courses.', true);
+            }
+        }
+        
+        // Register user for a course
+        async function registerForCourse(courseId) {
+            try {
+                const response = await fetch(`${API_URL}/register-course`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: currentUser.id, courseId: courseId })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message);
+
+                showNotification(data.message);
+                // Update local user state and re-render courses
+                currentUser.registeredCourses.push(courseId);
+                localStorage.setItem('studentPortalUser', JSON.stringify(currentUser));
+                fetchAndDisplayCourses();
+
+            } catch(error) {
+                showNotification(error.message, true);
+            }
+        }
+
+
+        // --- ON PAGE LOAD ---
+        function initialize() {
+            const savedUser = localStorage.getItem('studentPortalUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showDashboard();
+            } else {
+                showAuthPage();
+            }
+        }
+
+        initialize();
+
+    </script>
+</body>
+</html>
+
