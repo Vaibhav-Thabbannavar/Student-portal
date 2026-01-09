@@ -16,7 +16,7 @@ app.use(cors()); // Allows requests from your frontend
 app.use(bodyParser.json()); // Parses incoming JSON requests
 
 // 4. MongoDB Connection
-const MONGO_URI = 'mongodb+srv://vaibhavthabbannavar_db_user:vE6YfJjpFeATqT2h@cluster0.f1ujuol.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0'; // Your local MongoDB connection string
+const MONGO_URI = 'mongodb+srv://vaibhavthabbannavar_db_user:kHyN0Fntrlfh9dIT@cluster0.uphl3f8.mongodb.net/?appName=Cluster0'; // Your local MongoDB connection string
 mongoose.connect(MONGO_URI)
     .then(() => {
         console.log('MongoDB connected');
